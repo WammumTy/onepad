@@ -1,0 +1,156 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ui="using:GameApp.UI"
+        x:Class="GameApp.UI.MainWindow"
+        x:DataType="ui:MainViewModel"
+        Title="Onepad"
+        Icon="avares://Onepad/UI/app.ico"
+        Width="1180" Height="720" MinWidth="900" MinHeight="540"
+        WindowStartupLocation="CenterScreen"
+        ExtendClientAreaToDecorationsHint="True"
+        WindowDrawnDecorations.TitleBarDecorations="MinimizeButton,MaximizeButton,CloseButton"
+        Background="{StaticResource Ground}"
+        Foreground="White"
+        FontFamily="Segoe UI Variable Text, Segoe UI"
+        FontSize="14"
+        Focusable="True">
+  <Window.Styles>
+    <Style Selector="Path.line">
+      <Setter Property="Width" Value="24" />
+      <Setter Property="Height" Value="24" />
+      <Setter Property="StrokeThickness" Value="1.9" />
+      <Setter Property="StrokeLineCap" Value="Round" />
+      <Setter Property="StrokeJoin" Value="Round" />
+    </Style>
+    <!-- Only the chosen place shows its name. -->
+    <Style Selector="ListBox#Places ListBoxItem TextBlock.name"><Setter Property="IsVisible" Value="False" /></Style>
+    <Style Selector="ListBox#Places ListBoxItem:selected TextBlock.name"><Setter Property="IsVisible" Value="True" /></Style>
+    <Style Selector="Button.heart Path"><Setter Property="Fill" Value="Transparent" /></Style>
+    <Style Selector="Button.heart.on Path"><Setter Property="Fill" Value="White" /></Style>
+    <Style Selector="TextBox#SearchBox /template/ Border#border"><Setter Property="BorderThickness" Value="0" /><Setter Property="Background" Value="Transparent" /></Style>
+  </Window.Styles>
+
+  <Panel>
+    <ui:Backdrop Item="{Binding Selected}" />
+
+    <!-- The chosen game, and beside it the games waiting for an update. -->
+    <Grid x:Name="About" ColumnDefinitions="*,Auto" VerticalAlignment="Bottom">
+      <Panel VerticalAlignment="Bottom" Margin="0,0,24,0">
+        <StackPanel DataContext="{Binding Selected}" x:DataType="ui:GameItem"
+                    IsVisible="{Binding Converter={x:Static ObjectConverters.IsNotNull}}">
+          <TextBlock x:Name="GameTitle" Text="{Binding Name}"
+                     FontFamily="Segoe UI Variable Display, Segoe UI" FontWeight="Bold"
+                     TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" />
+          <TextBlock Text="{Binding Status}" FontSize="16" Margin="0,2,0,18" />
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <Button Classes="primary" Theme="{StaticResource PlainButton}" Content="Play" FontSize="16" Height="48" Padding="32,0"
+                    IsVisible="{Binding CanPlay}" Click="OnPlay" />
+            <Button Classes="primary" Theme="{StaticResource PlainButton}" Content="Install" FontSize="16" Height="48" Padding="32,0"
+                    IsVisible="{Binding CanInstall}" Click="OnPlay" />
+            <Button Classes="attention" Theme="{StaticResource PlainButton}" Content="{Binding UpdateLabel}" FontSize="16" Height="48" Padding="30,0"
+                    IsVisible="{Binding CanUpdate}" Click="OnUpdate" />
+            <Button Classes="heart" Classes.on="{Binding IsFavorite}" Theme="{StaticResource PlainButton}" Background="#70000000"
+                    Width="48" Height="48" Padding="0" IsVisible="{Binding CanFavorite}" Click="OnFavorite"
+                    ToolTip.Tip="{Binding FavoriteLabel}" AutomationProperties.Name="{Binding FavoriteLabel}">
+              <Path Classes="line" Stroke="White"
+                    Data="M12,20C9,17.5 4,14.5 4,9.3A4.3,4.3 0 0 1 12,7A4.3,4.3 0 0 1 20,9.3C20,14.5 15,17.5 12,20Z" />
+            </Button>
+          </StackPanel>
+        </StackPanel>
+      </Panel>
+
+      <Border Grid.Column="1" IsVisible="{Binding ShowsTile}" VerticalAlignment="Bottom" Width="310"
+              Background="#DB0D0E10" BorderBrush="#1CFFFFFF" BorderThickness="1" CornerRadius="24" Padding="20,17,18,19">
+        <StackPanel>
+          <Grid ColumnDefinitions="*,Auto">
+            <TextBlock Text="{Binding WaitingTitle}" FontSize="16" FontWeight="SemiBold" />
+            <Button Grid.Column="1" Theme="{StaticResource PlainButton}" Background="Transparent" Padding="8,2" Margin="0,-2,-6,-2"
+                    Content="{Binding MoreWaiting}" IsVisible="{Binding HasMoreWaiting}" Click="OnSeeUpdates" />
+          </Grid>
+          <ItemsControl ItemsSource="{Binding Waiting}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="ui:GameItem">
+                <Grid ColumnDefinitions="Auto,*,Auto" Margin="0,11,0,0">
+                  <Border Width="40" Height="40" CornerRadius="11" ClipToBounds="True">
+                    <Image Source="{Binding Cover}" Stretch="UniformToFill" RenderOptions.BitmapInterpolationMode="MediumQuality" />
+                  </Border>
+                  <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="11,0">
+                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Text="{Binding Status}" FontSize="12.5" Opacity="0.8" TextTrimming="CharacterEllipsis" />
+                  </StackPanel>
+                  <Button Grid.Column="2" Classes="attention" Theme="{StaticResource PlainButton}" Padding="14,6" VerticalAlignment="Center"
+                          Content="Update" AutomationProperties.Name="{Binding Name, StringFormat='Update {0}'}" Click="OnUpdate" />
+                </Grid>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </Border>
+    </Grid>
+
+    <StackPanel IsVisible="{Binding IsEmpty}" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="16">
+      <TextBlock Text="{Binding EmptyText}" FontSize="18" HorizontalAlignment="Center" />
+      <Button Theme="{StaticResource PlainButton}" Content="Check again" HorizontalAlignment="Center"
+              IsVisible="{Binding CanCheckAgain}" Click="OnRefresh" />
+    </StackPanel>
+
+    <ui:Carousel x:Name="Cards" Items="{Binding Games}" Selected="{Binding Selected}" VerticalAlignment="Bottom"
+                 AutomationProperties.Name="Games" />
+    <ui:Ruler Items="{Binding Games}" Selected="{Binding Selected}" Cursor="Hand"
+              HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,14" />
+    <TextBlock Text="{Binding Notice}" IsVisible="{Binding HasNotice}" ToolTip.Tip="{Binding Notice}"
+               FontSize="12.5" Opacity="0.75" MaxWidth="300" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis"
+               HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="24,0,0,10" />
+
+    <!-- The art fills the window, so this tells Windows where the window can be dragged. -->
+    <Border VerticalAlignment="Top" Height="74" Background="Transparent" WindowDecorationProperties.ElementRole="TitleBar" />
+
+    <!-- The dock: places on the left, actions on the right. -->
+    <Border HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,17,0,0" Padding="6"
+            WindowDecorationProperties.ElementRole="User"
+            Background="#EB0D0E10" BorderBrush="#1CFFFFFF" BorderThickness="1" CornerRadius="28">
+      <StackPanel x:Name="DockItems" Orientation="Horizontal" Spacing="2">
+        <ListBox x:Name="Places" ItemsSource="{Binding Places}" SelectedItem="{Binding SelectedFilter}"
+                 SelectionChanged="OnPlaceChosen"
+                 ItemContainerTheme="{StaticResource FilterTab}"
+                 Background="Transparent" BorderThickness="0" Padding="0"
+                 ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                 ScrollViewer.VerticalScrollBarVisibility="Disabled">
+          <ListBox.ItemsPanel>
+            <ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="2" /></ItemsPanelTemplate>
+          </ListBox.ItemsPanel>
+          <ListBox.ItemTemplate>
+            <DataTemplate x:DataType="ui:Filter">
+              <StackPanel Orientation="Horizontal" Spacing="7">
+                <Path Classes="line" Data="{Binding Icon}" Stroke="{Binding $parent[ListBoxItem].Foreground}" Margin="-2,0" />
+                <TextBlock Classes="name" Text="{Binding Name}" FontWeight="SemiBold" VerticalAlignment="Center" />
+                <Border IsVisible="{Binding HasBadge}" Background="{StaticResource Attention}" CornerRadius="9" MinWidth="18" Height="18" Padding="5,0"
+                        VerticalAlignment="Center">
+                  <TextBlock Text="{Binding Count}" Foreground="#231400" FontSize="12" FontWeight="Bold"
+                             HorizontalAlignment="Center" VerticalAlignment="Center" />
+                </Border>
+              </StackPanel>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+        <Border Width="1" Height="22" Background="#2EFFFFFF" Margin="5,0" />
+        <TextBox x:Name="SearchBox" Width="0" MinWidth="0" IsEnabled="False" Text="{Binding Search}"
+                 PlaceholderText="{Binding SearchHint}" Background="Transparent" BorderThickness="0" Padding="10,0" FontSize="15"
+                 Foreground="White" CaretBrush="White" VerticalContentAlignment="Center" AutomationProperties.Name="Search">
+          <TextBox.Transitions>
+            <Transitions><DoubleTransition Property="Width" Duration="0:0:0.16" Easing="CubicEaseOut" /></Transitions>
+          </TextBox.Transitions>
+        </TextBox>
+        <Button Theme="{StaticResource DockButton}" Click="OnSearchButton" ToolTip.Tip="Search (or just start typing)" AutomationProperties.Name="Search games">
+          <Panel>
+            <Path Classes="line" Stroke="White" IsVisible="{Binding !#SearchBox.IsEnabled}" Data="M16.5,10.5A6,6 0 1 1 4.5,10.5A6,6 0 1 1 16.5,10.5Z M15.2,15.2L20,20" />
+            <Path Classes="line" Stroke="White" IsVisible="{Binding #SearchBox.IsEnabled}" Data="M6,6L18,18 M18,6L6,18" />
+          </Panel>
+        </Button>
+        <Button Theme="{StaticResource DockButton}" Click="OnAddGame" ToolTip.Tip="Add a game" AutomationProperties.Name="Add game">
+          <Path Classes="line" Stroke="White" Data="M12,5V19 M5,12H19" />
+        </Button>
+      </StackPanel>
+    </Border>
+  </Panel>
+</Window>

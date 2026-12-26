@@ -1,0 +1,14 @@
+# Build output
+bin/
+obj/
+dist/
+*.exe
+*.dll
+*.pdb
+
+
+# IDE
+.vs/
+.vscode/
+*.user
+*.suo

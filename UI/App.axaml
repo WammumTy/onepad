@@ -1,0 +1,139 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="using:GameApp.UI"
+             x:Class="GameApp.UI.App"
+             RequestedThemeVariant="Dark">
+  <Application.Styles>
+    <SimpleTheme />
+  </Application.Styles>
+  <Application.Resources>
+    <!-- The covers bring the color. Amber is kept for one meaning: this game needs attention. -->
+    <SolidColorBrush x:Key="Ground" Color="#121315" />
+    <SolidColorBrush x:Key="Raised" Color="#1E2023" />
+    <SolidColorBrush x:Key="RaisedHover" Color="#2A2D31" />
+    <SolidColorBrush x:Key="Line" Color="#34373C" />
+    <SolidColorBrush x:Key="Ink" Color="#EFEDE8" />
+    <SolidColorBrush x:Key="InkMuted" Color="#A3A19B" />
+    <SolidColorBrush x:Key="Attention" Color="#FFB648" />
+
+    <ControlTheme x:Key="PlainButton" TargetType="Button">
+      <Setter Property="Background" Value="{StaticResource Raised}" />
+      <Setter Property="Foreground" Value="{StaticResource Ink}" />
+      <Setter Property="Padding" Value="16,8" />
+      <Setter Property="CornerRadius" Value="24" />
+      <Setter Property="Cursor" Value="Hand" />
+      <Setter Property="HorizontalContentAlignment" Value="Center" />
+      <Setter Property="Template">
+        <ControlTemplate>
+          <ContentPresenter x:Name="PART_ContentPresenter"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="{TemplateBinding CornerRadius}"
+                            Padding="{TemplateBinding Padding}"
+                            Content="{TemplateBinding Content}"
+                            ContentTemplate="{TemplateBinding ContentTemplate}"
+                            Foreground="{TemplateBinding Foreground}"
+                            HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                            VerticalContentAlignment="Center" />
+        </ControlTemplate>
+      </Setter>
+      <Style Selector="^:pointerover"><Setter Property="Background" Value="{StaticResource RaisedHover}" /></Style>
+      <Style Selector="^:pressed"><Setter Property="Opacity" Value="0.8" /></Style>
+      <Style Selector="^:disabled"><Setter Property="Opacity" Value="0.5" /></Style>
+      <Style Selector="^.primary">
+        <Setter Property="Background" Value="White" />
+        <Setter Property="Foreground" Value="{StaticResource Ground}" />
+        <Setter Property="FontWeight" Value="Bold" />
+      </Style>
+      <Style Selector="^.primary:pointerover"><Setter Property="Background" Value="#E4E4E4" /></Style>
+      <Style Selector="^.attention">
+        <Setter Property="Background" Value="{StaticResource Attention}" />
+        <Setter Property="Foreground" Value="{StaticResource Ground}" />
+        <Setter Property="FontWeight" Value="Bold" />
+      </Style>
+      <Style Selector="^.attention:pointerover"><Setter Property="Background" Value="#FFC56B" /></Style>
+    </ControlTheme>
+
+    <!-- A place in the dock: an icon, which opens up to show its name when chosen. -->
+    <ControlTheme x:Key="FilterTab" TargetType="ListBoxItem" x:DataType="ui:Filter">
+      <Setter Property="AutomationProperties.Name" Value="{Binding Name}" />
+      <Setter Property="ToolTip.Tip" Value="{Binding Name}" />
+      <Setter Property="Foreground" Value="#C8FFFFFF" />
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Cursor" Value="Hand" />
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Border Background="{TemplateBinding Background}" CornerRadius="21" Height="42" MinWidth="46" Padding="13,0">
+            <ContentPresenter x:Name="PART_ContentPresenter"
+                              Content="{TemplateBinding Content}"
+                              ContentTemplate="{TemplateBinding ContentTemplate}"
+                              Foreground="{TemplateBinding Foreground}"
+                              HorizontalAlignment="Center" VerticalAlignment="Center" />
+          </Border>
+        </ControlTemplate>
+      </Setter>
+      <Style Selector="^:pointerover">
+        <Setter Property="Foreground" Value="White" />
+        <Setter Property="Background" Value="#16FFFFFF" />
+      </Style>
+      <Style Selector="^:selected">
+        <Setter Property="Foreground" Value="#111111" />
+        <Setter Property="Background" Value="White" />
+      </Style>
+    </ControlTheme>
+
+    <ControlTheme x:Key="DockButton" TargetType="Button" BasedOn="{StaticResource PlainButton}">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Foreground" Value="#C8FFFFFF" />
+      <Setter Property="Width" Value="46" />
+      <Setter Property="Height" Value="42" />
+      <Setter Property="Padding" Value="0" />
+      <Style Selector="^:pointerover">
+        <Setter Property="Background" Value="#16FFFFFF" />
+        <Setter Property="Foreground" Value="White" />
+      </Style>
+    </ControlTheme>
+
+    <ControlTheme x:Key="{x:Type ui:GameCard}" TargetType="ui:GameCard" x:DataType="ui:GameItem">
+      <Setter Property="AutomationProperties.Name" Value="{Binding SpokenName}" />
+      <Setter Property="Cursor" Value="Hand" />
+      <Setter Property="RenderTransformOrigin" Value="50%,50%" />
+      <Setter Property="ClipToBounds" Value="False" />
+      <Setter Property="Template">
+        <ControlTemplate x:DataType="ui:GameItem">
+          <Panel Background="Transparent">
+            <Image Source="{Binding Cover}" Stretch="Fill" />
+            <TextBlock Text="{Binding Name}" IsVisible="{Binding NeedsTitle}"
+                       FontSize="15" FontWeight="SemiBold" TextWrapping="Wrap" TextAlignment="Center"
+                       MaxLines="3" TextTrimming="CharacterEllipsis" VerticalAlignment="Bottom" Margin="12,0,12,16" />
+            <Ellipse IsVisible="{Binding NeedsAttention}" Width="16" Height="16" Margin="10"
+                     HorizontalAlignment="Right" VerticalAlignment="Top"
+                     Fill="{StaticResource Attention}" Stroke="#A0000000" StrokeThickness="3" />
+            <Border IsVisible="{Binding CanInstall}" Width="30" Height="30" CornerRadius="15" Margin="8" Background="#C0000000"
+                    HorizontalAlignment="Right" VerticalAlignment="Top">
+              <Path Width="17" Height="13" Stretch="Uniform" Stroke="White" StrokeThickness="1.6" StrokeJoin="Round"
+                    Data="M7,18.500H17A4,4 0 0 0 17.500,10.550A6,6 0 0 0 6.200,10.100A4.250,4.250 0 0 0 7,18.500Z" />
+            </Border>
+            <Border x:Name="Caption" IsVisible="False" VerticalAlignment="Bottom" CornerRadius="0,0,18,18" Padding="14,40,14,14">
+              <Border.Background>
+                <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+                  <GradientStop Offset="0" Color="#00000000" />
+                  <GradientStop Offset="0.55" Color="#D0000000" />
+                  <GradientStop Offset="1" Color="#E6000000" />
+                </LinearGradientBrush>
+              </Border.Background>
+              <StackPanel Spacing="3">
+                <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextWrapping="Wrap" MaxLines="3" TextTrimming="CharacterEllipsis" />
+                <TextBlock Text="{Binding Status}" FontSize="12.5" Opacity="0.85" TextTrimming="CharacterEllipsis" />
+              </StackPanel>
+            </Border>
+            <Border x:Name="Ring" IsVisible="False" Margin="-3" BorderThickness="3" BorderBrush="White" CornerRadius="21" />
+          </Panel>
+        </ControlTemplate>
+      </Setter>
+      <Style Selector="^:pointerover /template/ Border#Caption"><Setter Property="IsVisible" Value="True" /></Style>
+      <Style Selector="^.selected /template/ Border#Ring"><Setter Property="IsVisible" Value="True" /></Style>
+    </ControlTheme>
+  </Application.Resources>
+</Application>
